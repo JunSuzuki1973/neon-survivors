@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON SURVIVORS 3D</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="app-wrapper">
+        <!-- Left Dashboard / Stats & Info -->
+        <div id="left-sidebar" class="dashboard-panel">
+            <h2 class="panel-title glow-blue">STATUS</h2>
+            <div class="stat-item" style="margin-bottom: 4px;">MODE: <span id="sb-difficulty" style="color: #39ff14;">初級</span></div>
+            <div class="stat-item">SCORE: <span id="sb-score" style="color: var(--neon-green);">0</span></div>
+            <div class="stat-item">LEVEL: <span id="sb-level">1</span></div>
+            <div class="stat-item">HP: <span id="sb-hp" style="color: var(--neon-pink);">100</span>/<span id="sb-max-hp">100</span></div>
+            <div class="stat-item">XP: <span id="sb-xp">0</span>/<span id="sb-next-xp">15</span></div>
+            <hr class="panel-divider">
+            <div class="stat-item" style="color: #ff9f1c;">ATTACK: <span id="sb-atk">100%</span></div>
+            <div class="stat-item" style="color: #00f0ff;">COOLDOWN: <span id="sb-cd">100%</span></div>
+            <div class="stat-item" style="color: #ffff00;">CRIT RATE: <span id="sb-crit">5%</span></div>
+            <div class="stat-item">SPEED: <span id="sb-speed">380</span></div>
+            <div class="stat-item">MAGNET: <span id="sb-magnet">170</span></div>
+            <div class="stat-item">ARMOR: <span id="sb-armor">0</span></div>
+            <div class="stat-item">REGEN: <span id="sb-regen">0/s</span></div>
+        </div>
+
+        <div id="game-container">
+            <!-- CRT Monitor scanlines and curve vignette -->
+            <div class="crt-overlay"></div>
+
+            <!-- The 3D Rendering Canvas -->
+            <canvas id="game-canvas" width="800" height="600"></canvas>
+
+            <!-- Sound Toggle Button -->
+            <button id="mute-btn">SOUND: ON</button>
+            <!-- Volume Control Slider -->
+            <div id="volume-container">
+                <span id="volume-label">VOL</span>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3">
+            </div>
+            <!-- View Toggle Button -->
+            <button id="view-btn">VIEW: TPS</button>
+
+            <!-- HUD: Level, Timer, XP, HP, Skill inventory -->
+            <div id="hud-overlay">
+                <!-- XP Bar and Info -->
+                <div class="hud-top">
+                    <div class="xp-bar-container">
+                        <div id="hud-xp-fill" class="xp-bar-fill"></div>
+                    </div>
+                    <div class="hud-stats-row">
+                        <div class="hud-level">LV: <span id="hud-lvl-val">1</span></div>
+                        <div id="hud-timer-val" class="hud-timer">00:00</div>
+                    </div>
+                </div>
+
+                <!-- Health Bar and Skills -->
+                <div class="hud-bottom">
+                    <div style="display: flex; flex-direction: column; gap: 4px; pointer-events: none;">
+                        <div style="font-size: 8px; color: #ff007f; text-shadow: 0 0 4px #000;">HEALTH</div>
+                        <div class="health-bar-container">
+                            <div id="hud-health-fill" class="health-bar-fill"></div>
+                        </div>
+                    </div>
+                    <div class="skills-container" id="hud-skills-list">
+                        <!-- Dynamic weapon level slots will render here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN OVERLAY: Start Game Screen -->
+            <div id="start-screen" class="screen">
+                <h1 class="glow-blue">NEON<br><span class="glow-pink">SURVIVORS</span><br><span class="glow-purple" style="font-size: 24px;">3D</span></h1>
+                <p>Vampire Survivors コアメカニクス × Space Harrier 3D</p>
+                
+                <div style="margin-bottom: 25px; font-size: 9px; color: var(--neon-green);">
+                    HIGH SCORE: <span id="start-high-score-val">0</span>
+                </div>
+                
+                <button id="start-btn" class="btn">キャラクター選択</button>
+
+                <div class="instructions-overlay">
+                    <div><span>操作方法:</span> ← / → キー または A / D キー で左右移動</div>
+                    <div><span>走る制御:</span> W / ↑ で走る、S / ↓ でストップ（中ボス退避！）</div>
+                    <div><span>回避:</span> SPACE / ENTER キー でジャンプ（地上の敵を回避！）</div>
+                    <div><span>視点切替:</span> V キー または画面左下のボタンで FPS / TPS 切替</div>
+                    <div><span>戦闘:</span> 武器は自動で発射され、敵を自動で攻撃します</div>
+                    <div><span>目的:</span> ジェムを集めてレベルアップし、生き残れ！</div>
+                </div>
+            </div>
+
+            <!-- SCREEN OVERLAY: Character Select Screen -->
+            <div id="char-select-screen" class="screen hidden">
+                <h2 class="glow-purple" style="font-size: 18px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 2px;">キャラクター選択</h2>
+                <p style="font-size: 8px; margin-bottom: 14px; color: #8c889e;">← / → キーまたはクリックで選択 / ENTER で決定</p>
+                <div id="char-cards-container" class="char-cards-container">
+                    <!-- JS で動的生成 -->
+                </div>
+                <div id="char-detail-panel" class="char-detail-panel">
+                    <div id="char-detail-name" class="char-detail-name"></div>
+                    <div id="char-detail-desc" class="char-detail-desc"></div>
+                    <div id="char-detail-stats" class="char-detail-stats"></div>
+                </div>
+                <button id="char-start-btn" class="btn" style="margin-top: 16px;">ゲーム開始！</button>
+            </div>
+
+            <!-- SCREEN OVERLAY: Difficulty Select Screen -->
+            <div id="difficulty-select-screen" class="screen hidden">
+                <h2 class="glow-purple" style="font-size: 18px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 3px;">難易度選択</h2>
+                <p style="font-size: 7px; margin-bottom: 12px; color: #8c889e;">プレイスタイルに合った難易度を選択してください</p>
+                <div id="difficulty-cards-container" class="difficulty-cards-container">
+                    <!-- JS generates difficulty cards -->
+                </div>
+                <div id="difficulty-detail-panel" class="difficulty-detail-panel">
+                    <div id="difficulty-detail-name" class="difficulty-detail-name"></div>
+                    <div id="difficulty-detail-desc" class="difficulty-detail-desc"></div>
+                    <div id="difficulty-detail-stats" class="difficulty-detail-stats"></div>
+                </div>
+                <button id="difficulty-confirm-btn" class="btn" style="margin-top: 12px;">決定</button>
+            </div>
+
+            <!-- SCREEN OVERLAY: Level Up Upgrade Options -->
+            <div id="upgrade-screen" class="screen hidden">
+                <h2 class="glow-purple" style="font-size: 22px; margin-bottom: 20px; text-transform: uppercase;">レベルアップ！</h2>
+                <p style="margin-bottom: 20px;">アップグレードを1つ選択してください：</p>
+                <div class="cards-container" id="upgrade-cards">
+                    <!-- 3 Upgrade Choice Cards dynamically inserted -->
+                </div>
+            </div>
+
+            <!-- SCREEN OVERLAY: Game Over Screen -->
+            <div id="gameover-screen" class="screen hidden">
+                <h1 class="glow-pink">MISSION FAILED</h1>
+                <p>あなたは群れに飲み込まれた...</p>
+                
+                <div style="margin: 20px 0; font-size: 10px; line-height: 2;">
+                    <div style="color: #fff;">SCORE: <span id="gameover-score-val" style="color: var(--neon-green);">0</span></div>
+                    <div style="color: #fff;">LEVEL: <span id="gameover-level-val" style="color: var(--neon-blue);">1</span></div>
+                </div>
+                
+                <button id="restart-btn" class="btn">リトライ</button>
+            </div>
+        </div>
+
+        <!-- Right Dashboard / Skills Inventory & Description -->
+        <div id="right-sidebar" class="dashboard-panel">
+            <h2 class="panel-title glow-pink">SKILLS</h2>
+            <div id="sb-skills-list" style="flex-grow: 1; overflow-y: auto;">
+                <!-- Dynamic skills with descriptions and levels -->
+            </div>
+            
+            <hr class="panel-divider">
+            <h2 class="panel-title glow-purple">CONTROLS</h2>
+            <div class="control-hint">A / D [←/→]: 左右移動</div>
+            <div class="control-hint">SPACE / ENTER: ジャンプ</div>
+            <div class="control-hint">W / S [↑/↓]: 走る / 止まる</div>
+            <div class="control-hint">V: 視点切替</div>
+            <div class="control-hint">1/2/3: カード選択</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
