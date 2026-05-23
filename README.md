@@ -17,9 +17,9 @@
 
 ---
 
-## スクリーンショット
+## テストプレイ動画
 
-> *CRT モニター風オーバーレイ、ネオンカラーのピクセルアートスプライト、そしてリアルタイム疑似3D投影で描かれる世界。*
+[![NEON SURVIVORS 3D — テストプレイ動画](https://img.youtube.com/vi/nKDAY0IgGVQ/maxresdefault.jpg)](https://youtu.be/nKDAY0IgGVQ?si=Q-oxCQU4x5-a4LUR)
 
 ---
 
